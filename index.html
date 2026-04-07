@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  />
+  <title>Nikitka Realty Mini App</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--tg-theme-bg-color, #f3f6fb);
+      --surface: var(--tg-theme-secondary-bg-color, #ffffff);
+      --surface-strong: var(--tg-theme-section-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #172033);
+      --muted: var(--tg-theme-hint-color, #6f7a8d);
+      --border: rgba(23, 32, 51, 0.08);
+      --accent: var(--tg-theme-button-color, #1f8efa);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --positive: #1f9d55;
+      --neutral: #d48f00;
+      --negative: #d64545;
+      --muted-pill: #7a8699;
+      --shadow: 0 12px 30px rgba(18, 27, 44, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      padding: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 14px 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .content {
+      flex: 1;
+      padding: 10px 10px 18px;
+    }
+
+    .panel {
+      display: none;
+      min-height: 0;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: none;
+    }
+
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chip-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: rgba(31, 142, 250, 0.14);
+      border-color: rgba(31, 142, 250, 0.4);
+      color: var(--accent);
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .map-shell {
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .map-view {
+      height: 56dvh;
+      min-height: 360px;
+      border-radius: 16px;
+    }
+
+    .map-empty, .empty-state, .error-state {
+      padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .count-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 450;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px rgba(18, 27, 44, 0.12);
+      font-size: 12px;
+      font-weight: 700;
+      color: #172033;
+    }
+
+    .provider-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 450;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px rgba(18, 27, 44, 0.12);
+      font-size: 11px;
+      font-weight: 700;
+      color: #172033;
+    }
+
+    .sheet {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 500;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      box-shadow: 0 16px 32px rgba(18, 27, 44, 0.18);
+      display: none;
+    }
+
+    .sheet.visible {
+      display: block;
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .sheet-price {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .sheet-meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .close-button {
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(23, 32, 51, 0.06);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge.positive { background: rgba(31, 157, 85, 0.14); color: var(--positive); }
+    .badge.neutral { background: rgba(212, 143, 0, 0.14); color: var(--neutral); }
+    .badge.negative { background: rgba(214, 69, 69, 0.14); color: var(--negative); }
+    .badge.muted { background: rgba(122, 134, 153, 0.14); color: var(--muted-pill); }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .action-button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      background: rgba(23, 32, 51, 0.06);
+      color: var(--text);
+    }
+
+    .action-button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .compare-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-summary {
+      padding: 14px;
+    }
+
+    .compare-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .compare-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .compare-best {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .best-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .best-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .best-value {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .compare-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+    }
+
+    table.compare-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .compare-table th:first-child,
+    .compare-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 130px;
+      background: var(--surface-strong);
+      box-shadow: 8px 0 16px rgba(18, 27, 44, 0.06);
+    }
+
+    .compare-table thead th {
+      top: 0;
+      z-index: 3;
+      background: var(--surface-strong);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+
+    .listing-column-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .listing-column-title strong {
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .tiny-note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(23, 32, 51, 0.06);
+    }
+
+    .yandex-marker {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      box-shadow: 0 10px 22px rgba(18, 27, 44, 0.22);
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      background: var(--muted-pill);
+    }
+
+    .yandex-marker:hover,
+    .yandex-marker:focus-visible {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 14px 28px rgba(18, 27, 44, 0.28);
+      outline: none;
+    }
+
+    .yandex-marker.positive { background: var(--positive); }
+    .yandex-marker.neutral { background: var(--neutral); }
+    .yandex-marker.negative { background: var(--negative); }
+    .yandex-marker.muted { background: var(--muted-pill); }
+
+    .yandex-marker.highlighted {
+      width: 22px;
+      height: 22px;
+      box-shadow: 0 0 0 4px rgba(31, 142, 250, 0.18), 0 14px 30px rgba(18, 27, 44, 0.26);
+    }
+
+    .leaflet-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 8px 18px rgba(18, 27, 44, 0.2);
+      background: var(--muted-pill);
+    }
+
+    .leaflet-dot.positive { background: var(--positive); }
+    .leaflet-dot.neutral { background: var(--neutral); }
+    .leaflet-dot.negative { background: var(--negative); }
+    .leaflet-dot.muted { background: var(--muted-pill); }
+    .leaflet-dot.highlighted {
+      width: 20px;
+      height: 20px;
+      box-shadow: 0 0 0 4px rgba(31, 142, 250, 0.18), 0 10px 24px rgba(18, 27, 44, 0.24);
+    }
+
+    @media (min-width: 720px) {
+      .content {
+        padding: 16px 16px 28px;
+      }
+
+      .compare-best {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 560px) {
+      .meta-row {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .title {
+        font-size: 18px;
+      }
+
+      .subtitle,
+      .meta-row,
+      .sheet-meta,
+      .compare-subtitle {
+        font-size: 12px;
+      }
+
+      .map-view {
+        height: 54dvh;
+        min-height: 320px;
+      }
+
+      .sheet-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="eyebrow">Nikitka Realty · Mini App</div>
+      <div class="title-row">
+        <div>
+          <h1 class="title">Минск, решения по лотам</h1>
+          <div class="subtitle" id="app-subtitle">
+            Карта для быстрых зон и сравнение 3–5 вариантов без выхода из Telegram.
+          </div>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tab-map" data-view="map" type="button">🗺 Карта</button>
+        <button class="tab" id="tab-compare" data-view="compare" type="button">📊 Сравнить</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <section class="panel" id="panel-map">
+        <div class="filters section-card">
+          <div class="chip-group" id="intent-filter">
+            <button class="chip" type="button" data-intent="rent">Аренда</button>
+            <button class="chip" type="button" data-intent="sale">Продажа</button>
+          </div>
+          <div class="chip-group" id="rooms-filter">
+            <button class="chip active" type="button" data-rooms="">Все</button>
+            <button class="chip" type="button" data-rooms="1">1к</button>
+            <button class="chip" type="button" data-rooms="2">2к</button>
+            <button class="chip" type="button" data-rooms="3">3к+</button>
+          </div>
+          <div class="meta-row">
+            <span id="map-status">Загружаю точки Минска…</span>
+            <span id="map-filter-hint">Используем ваши фильтры из бота</span>
+          </div>
+        </div>
+
+        <div class="map-shell section-card">
+          <div class="count-pill" id="map-count">0 лотов</div>
+          <div class="provider-pill" id="map-provider">Карта</div>
+          <div id="map" class="map-view"></div>
+          <div class="sheet" id="listing-sheet">
+            <div class="sheet-head">
+              <div>
+                <p class="sheet-price" id="sheet-price">Цена</p>
+                <div class="sheet-meta" id="sheet-meta">Метро · Район</div>
+              </div>
+              <button class="close-button" id="sheet-close" type="button">×</button>
+            </div>
+            <div class="badge-row">
+              <span class="badge muted" id="sheet-confidence">Недостаточно данных</span>
+              <span class="badge muted" id="sheet-trust">Тип продавца не указан</span>
+            </div>
+            <div class="sheet-meta" id="sheet-extra" style="margin-top: 10px;"></div>
+            <div class="sheet-actions">
+              <a class="action-button primary" id="sheet-open" href="#" target="_blank" rel="noopener noreferrer">Открыть лот</a>
+              <button class="action-button" id="sheet-compare" type="button">Сравнить</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-compare">
+        <div class="compare-shell">
+          <div class="section-card compare-summary">
+            <h2 class="compare-title">Compare Board</h2>
+            <div class="compare-subtitle" id="compare-status">
+              Собираю лоты для сравнения. Кнопка «Сравнить» в боте добавляет их в ваш board.
+            </div>
+            <div class="compare-best" id="compare-best"></div>
+          </div>
+          <div class="compare-scroll" id="compare-table-wrap"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    window.__nikitkaYandexPromise = window.__nikitkaYandexPromise || null;
+    window.__nikitkaLeafletPromise = window.__nikitkaLeafletPromise || null;
+    const BOOTSTRAP = {"requestPath":"/webapp","mapsProvider":"leaflet","yandexApiKey":null,"apiBaseUrl":"https://nikitka-realty.alexaiartbel.workers.dev","backupApiBaseUrl":null,"staticMode":true};
+
+    const initialParams = new URLSearchParams(window.location.search);
+    const normalizedBootstrapApiBase = BOOTSTRAP.apiBaseUrl || null;
+    const normalizedBackupApiBase = BOOTSTRAP.backupApiBaseUrl || null;
+
+    const state = {
+      view: 'map',
+      intent: 'rent',
+      tgUser: null,
+      listingId: null,
+      rooms: '',
+      ids: [],
+      map: null,
+      layer: null,
+      markers: [],
+      mapProvider: initialParams.get('provider') === 'yandex' && BOOTSTRAP.mapsProvider === 'yandex' && BOOTSTRAP.yandexApiKey
+        ? 'yandex'
+        : 'leaflet',
+      mapRuntime: null,
+      yandexEntities: [],
+      selectedListing: null,
+      backButtonBound: false,
+      summaryCache: {},
+      summaryRequestId: 0,
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function parseIds(value) {
+      if (!value) return [];
+      return String(value)
+        .split(',')
+        .map(function (part) { return Number(part.trim()); })
+        .filter(function (item) { return Number.isFinite(item) && item > 0; });
+    }
+
+    function applyTelegramTheme() {
+      if (!tg) return;
+      tg.ready();
+      tg.expand();
+      const params = tg.themeParams || {};
+      if (params.bg_color) document.documentElement.style.setProperty('--bg', params.bg_color);
+      if (params.secondary_bg_color) document.documentElement.style.setProperty('--surface', params.secondary_bg_color);
+      if (params.text_color) document.documentElement.style.setProperty('--text', params.text_color);
+      if (params.hint_color) document.documentElement.style.setProperty('--muted', params.hint_color);
+      if (params.button_color) document.documentElement.style.setProperty('--accent', params.button_color);
+      if (params.button_text_color) document.documentElement.style.setProperty('--accent-text', params.button_text_color);
+    }
+
+    function getQueryState() {
+      const params = new URLSearchParams(window.location.search);
+      state.view = params.get('view') === 'compare' ? 'compare' : 'map';
+      state.intent = params.get('intent') === 'sale' ? 'sale' : 'rent';
+      state.listingId = Number(params.get('listing_id') || '') || null;
+      state.rooms = params.get('rooms') || '';
+      state.ids = parseIds(params.get('ids'));
+      const unsafeUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
+      state.tgUser = unsafeUser ? String(unsafeUser) : (params.get('tg_user') || null);
+    }
+
+    function setQueryState(nextView, extras) {
+      const params = new URLSearchParams(window.location.search);
+      params.set('view', nextView);
+      params.set('intent', state.intent);
+      if (state.tgUser) params.set('tg_user', state.tgUser);
+      if (state.listingId) params.set('listing_id', String(state.listingId));
+      if (state.rooms) params.set('rooms', state.rooms);
+      if (state.ids.length) params.set('ids', state.ids.join(','));
+      if (extras) {
+        Object.entries(extras).forEach(function (entry) {
+          const key = entry[0];
+          const value = entry[1];
+          if (value === null || value === undefined || value === '') {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+      }
+      history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+    }
+
+    function formatNumber(value) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+      return new Intl.NumberFormat('ru-RU').format(value);
+    }
+
+    function formatPrice(amount, currency) {
+      if (amount === null || amount === undefined || !Number.isFinite(amount)) return 'Цена не указана';
+      const normalized = String(currency || 'BYN').toUpperCase();
+      return formatNumber(Math.round(amount)) + ' ' + normalized;
+    }
+
+    function formatFactValue(listing) {
+      const facts = [];
+      if (listing.rooms) facts.push((listing.rooms >= 3 ? '3+' : listing.rooms) + 'к');
+      if (listing.area_total) facts.push(formatNumber(listing.area_total) + ' м²');
+      if (listing.floor && listing.total_floors) facts.push(listing.floor + '/' + listing.total_floors + ' этаж');
+      return facts.join(' · ');
+    }
+
+    function formatTrust(item) {
+      const score = item.trust.score !== null && item.trust.score !== undefined ? item.trust.score.toFixed(2) : null;
+      return item.trust.sourceLabel && score
+        ? item.trust.sellerLabel + ' · ' + item.trust.sourceLabel + ' ' + score
+        : item.trust.sourceLabel
+          ? item.trust.sellerLabel + ' · ' + item.trust.sourceLabel
+          : item.trust.sellerLabel;
+    }
+
+    function badgeClass(tone) {
+      return tone === 'positive' || tone === 'negative' || tone === 'neutral' ? tone : 'muted';
+    }
+
+    function getMapProviderLabel() {
+      return state.mapProvider === 'yandex' ? 'Яндекс Карты' : 'Быстрая карта';
+    }
+
+    function setProviderPill() {
+      const provider = document.getElementById('map-provider');
+      if (!provider) return;
+      provider.textContent = getMapProviderLabel();
+    }
+
+    function ensureLeafletAssets() {
+      if (window.L) return Promise.resolve(window.L);
+      if (window.__nikitkaLeafletPromise) return window.__nikitkaLeafletPromise;
+
+      window.__nikitkaLeafletPromise = new Promise(function (resolve, reject) {
+        if (!document.querySelector('link[data-nikitka-leaflet]')) {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          link.crossOrigin = '';
+          link.setAttribute('data-nikitka-leaflet', '1');
+          document.head.appendChild(link);
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.async = true;
+        script.crossOrigin = '';
+        const timeoutId = window.setTimeout(function () {
+          reject(new Error('Leaflet load timeout'));
+        }, 1800);
+        script.onload = function () {
+          window.clearTimeout(timeoutId);
+          resolve(window.L);
+        };
+        script.onerror = function () {
+          window.clearTimeout(timeoutId);
+          reject(new Error('Leaflet script load failed'));
+        };
+        document.head.appendChild(script);
+      });
+
+      return window.__nikitkaLeafletPromise;
+    }
+
+    function ensureLeafletMarkerIcon() {
+      if (!window.L || !window.L.Icon || !window.L.Icon.Default) return;
+      window.L.Icon.Default.mergeOptions({
+        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+        iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+        shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png'
+      });
+    }
+
+    function teardownMap() {
+      if (state.mapRuntime === 'leaflet' && state.map) {
+        state.map.remove();
+      } else if (state.mapRuntime === 'yandex' && state.map && typeof state.map.destroy === 'function') {
+        state.map.destroy();
+      }
+      state.map = null;
+      state.layer = null;
+      state.yandexEntities = [];
+      state.mapRuntime = null;
+      const container = document.getElementById('map');
+      if (container) container.innerHTML = '';
+    }
+
+    function invalidateLeafletSize() {
+      if (state.mapRuntime === 'leaflet' && state.map && typeof state.map.invalidateSize === 'function') {
+        window.setTimeout(function () {
+          try {
+            state.map.invalidateSize(false);
+          } catch (_error) {
+          }
+        }, 60);
+      }
+    }
+
+    function bindViewportResize() {
+      window.addEventListener('resize', invalidateLeafletSize);
+      if (tg && typeof tg.onEvent === 'function') {
+        tg.onEvent('viewportChanged', invalidateLeafletSize);
+      }
+    }
+
+    async function loadYandexMaps() {
+      if (!BOOTSTRAP.yandexApiKey) throw new Error('YANDEX_MAPS_API_KEY is missing');
+      if (window.ymaps3) {
+        await window.ymaps3.ready;
+        return window.ymaps3;
+      }
+      if (window.__nikitkaYandexPromise) return window.__nikitkaYandexPromise;
+      window.__nikitkaYandexPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = 'https://api-maps.yandex.ru/v3/?apikey=' + encodeURIComponent(BOOTSTRAP.yandexApiKey) + '&lang=ru_RU';
+        script.async = true;
+        const timeoutId = window.setTimeout(function () {
+          reject(new Error('Yandex Maps load timeout'));
+        }, 1800);
+        script.onload = async function () {
+          try {
+            await window.ymaps3.ready;
+            window.clearTimeout(timeoutId);
+            resolve(window.ymaps3);
+          } catch (error) {
+            window.clearTimeout(timeoutId);
+            reject(error);
+          }
+        };
+        script.onerror = function () {
+          window.clearTimeout(timeoutId);
+          reject(new Error('Yandex Maps script load failed'));
+        };
+        document.head.appendChild(script);
+      });
+      return window.__nikitkaYandexPromise;
+    }
+
+    async function ensureYandexMap() {
+      const ymaps3 = await loadYandexMaps();
+      if (state.mapRuntime !== 'yandex') teardownMap();
+      if (!state.map) {
+        state.map = new ymaps3.YMap(document.getElementById('map'), {
+          location: { center: [27.5619, 53.9023], zoom: 11 },
+          behaviors: ['drag', 'pinchZoom', 'dblClick', 'mouseWheel']
+        });
+        state.map.addChild(new ymaps3.YMapDefaultSchemeLayer());
+        state.map.addChild(new ymaps3.YMapDefaultFeaturesLayer());
+        state.mapRuntime = 'yandex';
+      }
+      return ymaps3;
+    }
+
+    function buildMarkerPopupHtml(item) {
+      const location = [item.metro_station, item.district].filter(Boolean).join(' · ') || 'Минск';
+      const facts = formatFactValue(item);
+      return '<strong>' + formatPrice(item.price_amount, item.price_currency) + '</strong><br />' +
+        location + (facts ? '<br />' + facts : '');
+    }
+
+    function buildLeafletIcon(item) {
+      const classes = ['leaflet-dot', badgeClass(item.confidence.tone)];
+      if (item.is_highlighted) classes.push('highlighted');
+      return window.L.divIcon({
+        className: '',
+        html: '<div class="' + classes.join(' ') + '"></div>',
+        iconSize: item.is_highlighted ? [20, 20] : [16, 16],
+        iconAnchor: item.is_highlighted ? [10, 10] : [8, 8],
+      });
+    }
+
+    function buildYandexMarkerElement(item) {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.className = 'yandex-marker ' + badgeClass(item.confidence.tone) + (item.is_highlighted ? ' highlighted' : '');
+      element.title = buildMarkerPopupHtml(item).replace(/<br \/>/g, ' · ').replace(/<[^>]+>/g, '');
+      element.setAttribute('aria-label', element.title);
+      element.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        selectListing(item);
+      });
+      return element;
+    }
+
+    function buildYandexLocation(items) {
+      const valid = items.filter(function (item) { return item.lat && item.lon; });
+      const highlighted = valid.find(function (item) { return item.is_highlighted; }) || null;
+      if (highlighted) {
+        return { center: [highlighted.lon, highlighted.lat], zoom: 13, duration: 250 };
+      }
+      if (valid.length === 1) {
+        return { center: [valid[0].lon, valid[0].lat], zoom: 13, duration: 250 };
+      }
+      if (!valid.length) {
+        return { center: [27.5619, 53.9023], zoom: 11, duration: 250 };
+      }
+      const lons = valid.map(function (item) { return item.lon; });
+      const lats = valid.map(function (item) { return item.lat; });
+      return {
+        bounds: [
+          [Math.min.apply(null, lons), Math.min.apply(null, lats)],
+          [Math.max.apply(null, lons), Math.max.apply(null, lats)]
+        ],
+        duration: 250
+      };
+    }
+
+    async function renderYandexMap(items) {
+      const ymaps3 = await ensureYandexMap();
+      state.yandexEntities.forEach(function (entity) {
+        state.map.removeChild(entity);
+      });
+      state.yandexEntities = [];
+      items.forEach(function (item) {
+        if (!item.lat || !item.lon) return;
+        const marker = new ymaps3.YMapMarker(
+          { coordinates: [item.lon, item.lat] },
+          buildYandexMarkerElement(item)
+        );
+        state.map.addChild(marker);
+        state.yandexEntities.push(marker);
+        if (item.is_highlighted) selectListing(item);
+      });
+      state.map.setLocation(buildYandexLocation(items));
+    }
+
+    async function ensureLeafletMap() {
+      await ensureLeafletAssets();
+      if (state.mapRuntime !== 'leaflet') teardownMap();
+      ensureLeafletMarkerIcon();
+      if (!state.map) {
+        state.map = window.L.map('map', { zoomControl: false }).setView([53.9023, 27.5619], 11);
+        window.L.control.zoom({ position: 'bottomright' }).addTo(state.map);
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(state.map);
+        state.layer = window.L.layerGroup().addTo(state.map);
+        state.mapRuntime = 'leaflet';
+      }
+      invalidateLeafletSize();
+    }
+
+    function setActiveView(view) {
+      state.view = view;
+      document.querySelectorAll('.tab').forEach(function (tab) {
+        tab.classList.toggle('active', tab.dataset.view === view);
+      });
+      document.querySelectorAll('.panel').forEach(function (panel) {
+        panel.classList.toggle('active', panel.id === 'panel-' + view);
+      });
+      const subtitle = document.getElementById('app-subtitle');
+      subtitle.textContent = view === 'compare'
+        ? 'Сравнивайте 3–5 лотов по цене, метро, этажу, confidence и trust.'
+        : 'Карта Минска для быстрых зон, метро-якорей и моментального решения.';
+      setQueryState(view);
+      if (view === 'compare') {
+        renderCompareView();
+      } else {
+        renderMapView();
+        invalidateLeafletSize();
+      }
+      if (tg && tg.BackButton) {
+        if (!state.backButtonBound) {
+          tg.BackButton.onClick(function () {
+            if (state.view === 'compare') setActiveView('map');
+          });
+          state.backButtonBound = true;
+        }
+        if (view === 'compare') tg.BackButton.show();
+        else tg.BackButton.hide();
+      }
+    }
+
+    function setIntent(intent) {
+      state.intent = intent === 'sale' ? 'sale' : 'rent';
+      document.querySelectorAll('#intent-filter .chip').forEach(function (chip) {
+        chip.classList.toggle('active', chip.dataset.intent === state.intent);
+      });
+      setQueryState(state.view, { intent: state.intent });
+      if (state.view === 'compare') renderCompareView();
+      else renderMapView();
+    }
+
+    function setRooms(rooms) {
+      state.rooms = rooms || '';
+      document.querySelectorAll('#rooms-filter .chip').forEach(function (chip) {
+        chip.classList.toggle('active', (chip.dataset.rooms || '') === state.rooms);
+      });
+      setQueryState(state.view, { rooms: state.rooms });
+      renderMapView();
+    }
+
+    function buildApiUrl(path, params) {
+      const overrideApiBase = initialParams.get('api_base') || normalizedBootstrapApiBase || window.location.origin;
+      const url = new URL(path, overrideApiBase);
+      Object.entries(params || {}).forEach(function (entry) {
+        const key = entry[0];
+        const value = entry[1];
+        if (value === null || value === undefined || value === '') return;
+        url.searchParams.set(key, String(value));
+      });
+      return url.toString();
+    }
+
+    function getBackupApiBase() {
+      const overrideBackupBase = initialParams.get('backup_api_base');
+      return overrideBackupBase || normalizedBackupApiBase || null;
+    }
+
+    async function fetchJson(url) {
+      const attempts = [url];
+      const backupBase = getBackupApiBase();
+      if (backupBase) {
+        try {
+          const currentUrl = new URL(url);
+          const backupUrl = new URL(currentUrl.pathname + currentUrl.search, backupBase).toString();
+          if (!attempts.includes(backupUrl)) attempts.push(backupUrl);
+        } catch (_error) {
+        }
+      }
+
+      let lastError = null;
+      for (const attemptUrl of attempts) {
+        try {
+          const response = await fetch(attemptUrl, {
+            headers: { 'x-requested-with': 'telegram-mini-app' }
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + attemptUrl);
+          return await response.json();
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error('Failed to fetch JSON');
+    }
+
+    function renderListingSheet(item) {
+      const sheet = document.getElementById('listing-sheet');
+      if (!sheet) return;
+
+      state.selectedListing = item;
+      state.listingId = item.id;
+      setQueryState(state.view, { listing_id: item.id });
+
+      document.getElementById('sheet-price').textContent = formatPrice(item.price_amount, item.price_currency);
+      document.getElementById('sheet-meta').textContent =
+        [item.metro_station, item.district, formatFactValue(item)].filter(Boolean).join(' · ');
+
+      const confidenceEl = document.getElementById('sheet-confidence');
+      confidenceEl.textContent = item.confidence.label;
+      confidenceEl.className = 'badge ' + badgeClass(item.confidence.tone);
+
+      const trustEl = document.getElementById('sheet-trust');
+      trustEl.textContent = formatTrust(item);
+      trustEl.className = 'badge ' + badgeClass(item.trust.tone);
+
+      document.getElementById('sheet-extra').textContent =
+        item.confidence.reason + (item.address_raw ? ' · ' + item.address_raw : '');
+
+      const openLink = document.getElementById('sheet-open');
+      openLink.href = item.canonical_url;
+
+      const compareButton = document.getElementById('sheet-compare');
+      compareButton.onclick = async function () {
+        state.listingId = item.id;
+        state.ids = Array.from(new Set([item.id].concat(state.ids))).slice(0, 5);
+        setQueryState('compare', { listing_id: item.id, ids: state.ids.join(',') });
+        setActiveView('compare');
+      };
+
+      sheet.classList.add('visible');
+    }
+
+    function mergeSummaryIntoItem(item, payload) {
+      return Object.assign({}, item, payload.listing || {}, {
+        total_floors: (payload.listing && (payload.listing.total_floors || payload.listing.floors_total)) || item.total_floors || null,
+        confidence: payload.confidence || item.confidence,
+        trust: payload.trust || item.trust,
+        summary_loaded: true
+      });
+    }
+
+    async function hydrateListingSummary(item) {
+      if (!item || item.summary_loaded) return item;
+      if (state.summaryCache[item.id]) {
+        const cached = mergeSummaryIntoItem(item, state.summaryCache[item.id]);
+        state.selectedListing = cached;
+        renderListingSheet(cached);
+        return cached;
+      }
+
+      const requestId = ++state.summaryRequestId;
+      try {
+        const payload = await fetchJson(buildApiUrl('/api/listings/summary', { listing_id: item.id }));
+        state.summaryCache[item.id] = payload;
+        const hydrated = mergeSummaryIntoItem(item, payload);
+        if (state.selectedListing && state.selectedListing.id === item.id && requestId === state.summaryRequestId) {
+          state.selectedListing = hydrated;
+          renderListingSheet(hydrated);
+        }
+        return hydrated;
+      } catch (error) {
+        console.error(error);
+        return item;
+      }
+    }
+
+    function selectListing(item) {
+      renderListingSheet(item);
+      void hydrateListingSummary(item);
+    }
+
+    async function renderMapView() {
+      document.getElementById('map-status').textContent = 'Загружаю точки Минска…';
+      document.getElementById('map-filter-hint').textContent = state.tgUser
+        ? 'Базовые фильтры подтянуты из бота'
+        : 'Показываем общий пул по Минску';
+      setProviderPill();
+
+      const params = {
+        tg_user: state.tgUser,
+        intent: state.intent,
+        listing_id: state.listingId,
+        rooms: state.rooms
+      };
+
+      try {
+        const data = await fetchJson(buildApiUrl('/api/listings/geo', params));
+        const items = Array.isArray(data.items) ? data.items : [];
+        document.getElementById('map-count').textContent = items.length + ' лотов';
+        document.getElementById('map-status').textContent = items.length
+          ? 'Пины активны. Нажмите на лот для быстрой оценки.'
+          : 'По текущим фильтрам точек не найдено.';
+
+        if (state.mapProvider === 'yandex') {
+          document.getElementById('map-filter-hint').textContent = 'Яндекс Карты включены вручную. Если тормозит, оставляю быструю карту по умолчанию.';
+          try {
+            await renderYandexMap(items);
+            return;
+          } catch (mapError) {
+            console.error(mapError);
+            state.mapProvider = 'leaflet';
+            setProviderPill();
+            document.getElementById('map-status').textContent = items.length
+              ? 'Яндекс Карты не загрузились, показываю безопасный fallback.'
+              : 'По текущим фильтрам точек не найдено.';
+            document.getElementById('map-filter-hint').textContent = 'Yandex недоступен или грузится слишком долго. Включена быстрая карта.';
+          }
+        }
+
+        await ensureLeafletMap();
+        state.layer.clearLayers();
+        const bounds = [];
+        items.forEach(function (item) {
+          if (!item.lat || !item.lon) return;
+          const marker = window.L.marker([item.lat, item.lon], {
+            icon: buildLeafletIcon(item)
+          });
+          marker.bindPopup(buildMarkerPopupHtml(item));
+          marker.on('click', function () { selectListing(item); });
+          marker.addTo(state.layer);
+          bounds.push([item.lat, item.lon]);
+          if (item.is_highlighted) {
+            selectListing(item);
+            marker.openPopup();
+          }
+        });
+
+        if (bounds.length === 1) state.map.setView(bounds[0], 13);
+        else if (bounds.length > 1) state.map.fitBounds(bounds, { padding: [32, 32] });
+        else state.map.setView([53.9023, 27.5619], 11);
+        invalidateLeafletSize();
+      } catch (error) {
+        console.error(error);
+        document.getElementById('map-status').textContent = 'Не удалось загрузить карту.';
+      }
+    }
+
+    function pickBest(items, selector, direction) {
+      if (!items.length) return null;
+      return items
+        .filter(function (item) { return selector(item) !== null && selector(item) !== undefined; })
+        .sort(function (left, right) {
+          const a = selector(left);
+          const b = selector(right);
+          return direction === 'asc' ? a - b : b - a;
+        })[0] || null;
+    }
+
+    function renderCompareBest(items) {
+      const host = document.getElementById('compare-best');
+      if (!items.length) {
+        host.innerHTML = '';
+        return;
+      }
+      const cheapest = pickBest(items, function (item) { return item.listing.price_amount || Number.MAX_SAFE_INTEGER; }, 'asc');
+      const strongestConfidence = pickBest(items, function (item) { return item.confidence.score || -1; }, 'desc');
+      const strongestTrust = pickBest(items, function (item) { return item.trust.score || -1; }, 'desc');
+
+      const cards = [];
+      if (cheapest) {
+        cards.push(
+          '<div class="best-card"><div class="best-label">Самая доступная</div><div class="best-value">' +
+          formatPrice(cheapest.listing.price_amount, cheapest.listing.price_currency) + '</div><div class="tiny-note">' +
+          [cheapest.listing.metro_station, cheapest.listing.district].filter(Boolean).join(' · ') + '</div></div>'
+        );
+      }
+      if (strongestConfidence) {
+        cards.push(
+          '<div class="best-card"><div class="best-label">Лучший confidence</div><div class="best-value">' +
+          strongestConfidence.confidence.label + '</div><div class="tiny-note">' +
+          strongestConfidence.confidence.reason + '</div></div>'
+        );
+      }
+      if (strongestTrust) {
+        cards.push(
+          '<div class="best-card"><div class="best-label">Лучший trust</div><div class="best-value">' +
+          strongestTrust.trust.sellerLabel + '</div><div class="tiny-note">' +
+          formatTrust(strongestTrust) + '</div></div>'
+        );
+      }
+      host.innerHTML = cards.join('');
+    }
+
+    function renderCompareTable(items) {
+      const host = document.getElementById('compare-table-wrap');
+      if (!items.length) {
+        host.innerHTML = '<div class="section-card empty-state">Пока нечего сравнивать. Нажмите «📊 Сравнить» у 1–3 лотов в боте, и board появится здесь.</div>';
+        return;
+      }
+
+      const rows = [
+        { label: 'Цена', render: function (item) { return formatPrice(item.listing.price_amount, item.listing.price_currency); } },
+        { label: 'Цена / м²', render: function (item) { return item.listing.price_per_m2 ? formatNumber(item.listing.price_per_m2) + ' ' + (item.listing.price_currency || 'BYN') + '/м²' : '—'; } },
+        { label: 'Метро', render: function (item) { return item.listing.metro_station || '—'; } },
+        { label: 'Район', render: function (item) { return item.listing.district || '—'; } },
+        { label: 'Комнаты', render: function (item) { return item.listing.rooms ? ((item.listing.rooms >= 3 ? '3+' : item.listing.rooms) + 'к') : '—'; } },
+        { label: 'Площадь', render: function (item) { return item.listing.area_total ? formatNumber(item.listing.area_total) + ' м²' : '—'; } },
+        { label: 'Этаж', render: function (item) { return item.listing.floor && (item.listing.total_floors || item.listing.floors_total) ? item.listing.floor + '/' + (item.listing.total_floors || item.listing.floors_total) : '—'; } },
+        { label: 'Confidence', render: function (item) { return '<span class="pill-inline">' + item.confidence.label + '</span><div class="tiny-note">' + item.confidence.reason + '</div>'; } },
+        { label: 'Trust', render: function (item) { return '<span class="pill-inline">' + item.trust.sellerLabel + '</span><div class="tiny-note">' + formatTrust(item) + '</div>'; } },
+        { label: 'Заметка', render: function (item) { return item.note || '—'; } }
+      ];
+
+      const headerCells = items.map(function (item, index) {
+        return '<th><div class="listing-column-title"><span class="tiny-note">Лот ' + (index + 1) + '</span><strong>' +
+          formatPrice(item.listing.price_amount, item.listing.price_currency) +
+          '</strong><span class="tiny-note">' +
+          [item.listing.metro_station, item.listing.district].filter(Boolean).join(' · ') +
+          '</span></div></th>';
+      }).join('');
+
+      const bodyRows = rows.map(function (row) {
+        return '<tr><th>' + row.label + '</th>' + items.map(function (item) { return '<td>' + row.render(item) + '</td>'; }).join('') + '</tr>';
+      }).join('');
+
+      host.innerHTML =
+        '<table class="compare-table"><thead><tr><th>Параметр</th>' + headerCells + '</tr></thead><tbody>' +
+        bodyRows +
+        '</tbody></table>';
+    }
+
+    async function renderCompareView() {
+      document.getElementById('compare-status').textContent = 'Собираю board…';
+      const params = {
+        tg_user: state.tgUser,
+        intent: state.intent,
+        listing_id: state.listingId,
+        ids: state.ids.join(',')
+      };
+
+      try {
+        const data = await fetchJson(buildApiUrl('/api/compare', params));
+        const items = Array.isArray(data.items) ? data.items : [];
+        document.getElementById('compare-status').textContent = items.length
+          ? 'В board сейчас ' + items.length + ' лота. Лучшие различия показаны сверху, полная таблица — ниже.'
+          : 'В board пока пусто. Добавьте лоты из бота кнопкой «📊 Сравнить».';
+        renderCompareBest(items);
+        renderCompareTable(items);
+      } catch (error) {
+        console.error(error);
+        document.getElementById('compare-status').textContent = 'Не удалось загрузить compare board.';
+        renderCompareTable([]);
+      }
+    }
+
+    function wireControls() {
+      document.querySelectorAll('.tab').forEach(function (tab) {
+        tab.addEventListener('click', function () { setActiveView(tab.dataset.view); });
+      });
+      document.querySelectorAll('#intent-filter .chip').forEach(function (chip) {
+        chip.addEventListener('click', function () { setIntent(chip.dataset.intent); });
+      });
+      document.querySelectorAll('#rooms-filter .chip').forEach(function (chip) {
+        chip.addEventListener('click', function () { setRooms(chip.dataset.rooms || ''); });
+      });
+      document.getElementById('sheet-close').addEventListener('click', function () {
+        document.getElementById('listing-sheet').classList.remove('visible');
+      });
+    }
+
+    function init() {
+      applyTelegramTheme();
+      getQueryState();
+      wireControls();
+      bindViewportResize();
+      document.querySelectorAll('#intent-filter .chip').forEach(function (chip) {
+        chip.classList.toggle('active', chip.dataset.intent === state.intent);
+      });
+      document.querySelectorAll('#rooms-filter .chip').forEach(function (chip) {
+        chip.classList.toggle('active', (chip.dataset.rooms || '') === state.rooms);
+      });
+      setActiveView(state.view);
+    }
+
+    init();
+  </script>
+</body>
+</html>
